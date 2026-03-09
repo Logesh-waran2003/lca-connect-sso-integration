@@ -19,9 +19,21 @@ const useCurrentSessionCreds = ({
 
   const refreshCredentials = async () => {
     try {
-      setCurrentSession(await Auth.currentSession());
-      setCurrentCredentials(await Auth.currentUserCredentials());
-      logger.debug('successfully refreshed credentials');
+      // Check if this is a Connect agent (no Cognito session)
+      const params = new URLSearchParams(window.location.search);
+      const agentId = params.get('agentId');
+
+      if (agentId) {
+        // For Connect agents - use unauthenticated credentials from Identity Pool
+        setCurrentCredentials(await Auth.currentCredentials());
+        setCurrentSession({ isConnectAgent: true, agentId });
+        logger.debug('successfully got credentials for Connect agent');
+      } else {
+        // Normal Cognito flow
+        setCurrentSession(await Auth.currentSession());
+        setCurrentCredentials(await Auth.currentUserCredentials());
+        logger.debug('successfully refreshed credentials');
+      }
     } catch (error) {
       // XXX surface credential refresh error
       logger.error('failed to get credentials', error);
