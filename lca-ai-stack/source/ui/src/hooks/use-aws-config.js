@@ -12,10 +12,11 @@ const useAwsConfig = () => {
     const agentId = params.get('agentId');
 
     if (agentId) {
-      // Minimal config for Connect agents - skip OAuth/Cognito User Pool
+      // Minimal config for Connect agents - use IAM auth for AppSync
       const minimalConfig = {
         ...awsExports,
         oauth: {},
+        aws_appsync_authenticationType: 'AWS_IAM',
       };
       Amplify.configure(minimalConfig);
       setAwsConfig(minimalConfig);
