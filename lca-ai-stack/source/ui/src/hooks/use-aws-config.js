@@ -7,9 +7,24 @@ import awsExports from '../aws-exports';
 const useAwsConfig = () => {
   const [awsConfig, setAwsConfig] = useState();
   useEffect(() => {
-    Amplify.configure(awsExports);
-    setAwsConfig(awsExports);
-  }, [awsExports]);
+    // Check if this is a Connect agent (skip some Cognito config)
+    const params = new URLSearchParams(window.location.search);
+    const agentId = params.get('agentId');
+
+    if (agentId) {
+      // Minimal config for Connect agents - skip OAuth/Cognito User Pool
+      const minimalConfig = {
+        ...awsExports,
+        oauth: {},
+      };
+      Amplify.configure(minimalConfig);
+      setAwsConfig(minimalConfig);
+    } else {
+      // Normal Cognito config
+      Amplify.configure(awsExports);
+      setAwsConfig(awsExports);
+    }
+  }, []);
   return awsConfig;
 };
 
